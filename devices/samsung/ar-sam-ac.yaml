@@ -1,1 +1,58 @@
 
+############################################
+# AR SMART HOME – SAMSUNG AC FALLBACK
+############################################
+
+esphome:
+  project:
+    name: "AR Smart Home.Samsung AC"
+    version: "1.0.0"
+
+esp32:
+  board: esp32-c3-devkitm-1
+  variant: esp32c3
+  framework:
+    type: esp-idf
+
+web_server:
+  port: 80
+
+logger:
+  hardware_uart: USB_SERIAL_JTAG
+  logs:
+    component: ERROR
+
+uart:
+  tx_pin: GPIO21
+  rx_pin: GPIO20
+  baud_rate: 9600
+  parity: EVEN
+
+external_components:
+  - source: github://omerfaruk-aran/esphome_samsung_hvac_bus@main
+    components: [samsung_ac]
+
+samsung_ac:
+  non_nasa_keepalive: true
+  non_nasa_tx_delay_ms: 30
+  debug_log_messages_on_change: true
+  debug_log_undefined_messages: false
+  debug_log_messages: false
+
+  capabilities:
+    fan_modes: true
+    vertical_swing: true
+    horizontal_swing: false
+    presets:
+      quiet: true
+      fast:
+        name: "Fast cooling"
+        enabled: true
+
+  devices:
+    - address: "${ac_address}"
+      climate:
+        name: "${ac_name}"
+
+preferences:
+  flash_write_interval: 1min
