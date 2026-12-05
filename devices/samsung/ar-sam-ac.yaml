@@ -1,58 +1,111 @@
 
 ############################################
-# AR SMART HOME – SAMSUNG AC FALLBACK
+# 🔧 AR SMART HOME – SAMSUNG AC
+# D1 MINI ESP32 – RS485
 ############################################
 
 esphome:
   project:
-    name: "AR Smart Home.Samsung AC"
+    name: "AR Smart Home.AR SAM AC"
     version: "1.0.0"
 
+############################################
+# ⚙️ ESP32 HARDWARE
+############################################
+
 esp32:
-  board: esp32-c3-devkitm-1
-  variant: esp32c3
+  board: wemos_d1_mini32
   framework:
     type: esp-idf
+
+############################################
+# 🌐 WEB SERVER
+############################################
 
 web_server:
   port: 80
 
+############################################
+# 📝 LOGGER
+# Uses USB serial adapter UART0
+############################################
+
 logger:
-  hardware_uart: USB_SERIAL_JTAG
-  logs:
-    component: ERROR
+
+############################################
+# 🔌 UART – RS485
+# GPIO17 = TX
+# GPIO16 = RX
+############################################
 
 uart:
-  tx_pin: GPIO21
-  rx_pin: GPIO20
+  tx_pin: GPIO17
+  rx_pin: GPIO16
   baud_rate: 9600
   parity: EVEN
+
+############################################
+# 📦 SAMSUNG HVAC COMPONENT
+############################################
 
 external_components:
   - source: github://omerfaruk-aran/esphome_samsung_hvac_bus@main
     components: [samsung_ac]
 
+############################################
+# ❄️ SAMSUNG AC CONFIGURATION
+############################################
+
 samsung_ac:
+
+  # Non-NASA support
   non_nasa_keepalive: true
   non_nasa_tx_delay_ms: 30
+
+  # Debug settings
   debug_log_messages_on_change: true
   debug_log_undefined_messages: false
   debug_log_messages: false
+
+  # Only required for MAX485 boards with separate DE/RE.
+  # Tie DE and RE together and connect to GPIO4.
+  # Then uncomment:
+  # flow_control_pin: GPIO4
 
   capabilities:
     fan_modes: true
     vertical_swing: true
     horizontal_swing: false
+
     presets:
       quiet: true
       fast:
         name: "Fast cooling"
         enabled: true
 
+  ##########################################
+  # AC DEVICE
+  ##########################################
+
   devices:
     - address: "${ac_address}"
       climate:
         name: "${ac_name}"
+
+      # Optional sensors can be added here:
+      #
+      # room_temperature:
+      #   name: "${ac_name} Room Temperature"
+      #
+      # indoor_eva_in_temperature:
+      #   name: "${ac_name} EVA In"
+      #
+      # indoor_eva_out_temperature:
+      #   name: "${ac_name} EVA Out"
+
+############################################
+# 💾 PREFERENCES
+############################################
 
 preferences:
   flash_write_interval: 1min
