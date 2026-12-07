@@ -39,8 +39,8 @@ logger:
 ############################################
 
 uart:
-  tx_pin: GPIO17
-  rx_pin: GPIO16
+  tx_pin: GPIO1
+  rx_pin: GPIO3
   baud_rate: 9600
   parity: EVEN
 
